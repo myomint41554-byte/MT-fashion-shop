@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MT FASHION SHOP - Offline ERP, Color Stock, CRM & Multi-Item Voucher</title>
+  <style>
+    :root {
+      --bg: #071b14;
+      --surface: #0d2b20;
+      --surface-2: #143b2c;
+      --border: #1e523e;
+      --text: #f8fafc;
+      --muted: #9ec4b5;
+      --accent: #d4af37;
+      --accent-bright: #f3d267;
+      --accent-hover: #b8921e;
+      --blue: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pyidaungsu', 'Myanmar Text', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 60px;
+    }
+    header {
+      background: linear-gradient(135deg, #04120d 0%, #0d2b20 55%, #153e2e 100%);
+      border-bottom: 2px solid var(--accent);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
+      background: #061a12;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 800; color: var(--accent-bright); letter-spacing: 0.4px; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #d4af37, #b8921e);
+      color: #071b14;
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #f3d267, #d4af37); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #1c4e3b; }
+    .btn-add-line {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .btn-add-line:hover { background: rgba(56, 189, 248, 0.32); }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; border-radius: 6px; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.35); }
+    .btn-edit { background: rgba(212, 175, 55, 0.18); color: var(--accent-bright); border: 1px solid rgba(212,175,55,0.45); }
+    .btn-edit:hover { background: rgba(212, 175, 55, 0.32); }
+    .btn-voucher { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+    .btn-voucher:hover { background: rgba(16, 185, 129, 0.35); }
+
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 20px;
+      background: #05140e;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 8px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent-bright);
+      border-color: var(--accent);
+    }
+
+    main { max-width: 1380px; margin: 20px auto; padding: 0 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi-card .label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .kpi-card .val { font-size: 1.35rem; font-weight: 800; color: #fff; }
+    .kpi-card .sub { font-size: 0.78rem; color: var(--green); margin-top: 4px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--accent-bright); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      background: #061811;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .cart-panel {
+      background: #061811;
+      border: 1.5px solid rgba(212, 175, 55, 0.5);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+    .cart-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cart-panel-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent-bright);
+    }
+    .cart-totals-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.92rem;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: #061710;
+      color: var(--accent-bright);
+      font-weight: 700;
+      font-size: 0.79rem;
+    }
+    tr:hover td { background: rgba(212, 175, 55, 0.04); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge-green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .badge-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge-gold { background: rgba(212, 175, 55, 0.2); color: var(--accent-bright); }
+    .badge-blue { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+
+    .note-box {
+      background: rgba(212, 175, 55, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: #e2ede8;
+      margin-bottom: 14px;
+    }
+    .stock-alert {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .filter-row select, .filter-row input {
+      width: auto;
+      min-width: 170px;
+    }
+
+    /* --- VOUCHER MODAL & LUXURY EMERALD + GOLD DESIGN --- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 10, 7, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .voucher-sheet {
+      background: radial-gradient(circle at top, #0d3325 0%, #071f16 70%, #04140e 100%);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 24px;
+      color: #f8fafc;
+      position: relative;
+      box-shadow: inset 0 0 0 1px rgba(243, 210, 103, 0.35);
+    }
+    .voucher-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.6);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .voucher-brand { display: flex; align-items: center; gap: 14px; }
+    .voucher-logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid var(--accent-bright);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
+    }
+    .voucher-shop-name {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent-bright);
+      letter-spacing: 0.6px;
+    }
+    .voucher-tagline { font-size: 0.8rem; color: #c7e2d6; }
+    .voucher-meta { text-align: right; font-size: 0.84rem; }
+    .voucher-meta .v-no {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--accent-bright);
+      margin-bottom: 3px;
+    }
+
+    .voucher-cust-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px 18px;
+      background: rgba(4, 18, 13, 0.65);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+    }
+    .voucher-cust-box span.lbl { color: var(--muted); }
+
+    .voucher-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+    }
+    .voucher-table th {
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--accent-bright);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 8px 10px;
+    }
+    .voucher-table td {
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      padding: 9px 10px;
+      background: rgba(5, 22, 16, 0.45);
+      white-space: normal;
+    }
+
+    .voucher-summary {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+    .voucher-total-box {
+      min-width: 280px;
+      background: rgba(4, 18, 13, 0.75);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+    }
+    .voucher-total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .voucher-grand-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent-bright);
+      border-top: 1px solid rgba(212, 175, 55, 0.45);
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+
+    .voucher-footer {
+      text-align: center;
+      border-top: 1px dashed rgba(212, 175, 55, 0.5);
+      padding-top: 12px;
+      font-size: 0.82rem;
+      color: #d8efe4;
+    }
+    .voucher-footer strong { color: var(--accent-bright); }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      .voucher-sheet, .voucher-sheet * { visibility: visible; }
+      .voucher-sheet {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border-radius: 0;
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img class="brand-logo" src="data:image/jpeg;base64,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" alt="MT Fashion Shop Logo" />
+    <div>
+      <h1>MT FASHION SHOP — ERP &amp; MULTI-ITEM VOUCHER</h1>
+      <p>အရောင် + Size Stock | Multi-Item Voucher ဘောက်ချာတစ်စုတစည်းထုတ်စနစ် | Customer CRM</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-secondary" onclick="exportBackup()">JSON Backup သိမ်းရန်</button>
+    <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Backup ပြန်တင်ရန်</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    <button class="btn-danger" onclick="resetDefaultData()">မူလစာရင်း ပြန်ထားရန်</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('tab-dashboard', this)">၀။ ခြုံငုံသုံးသပ်ချက်</button>
+  <button class="tab-btn" onclick="switchTab('tab-stock', this)">၁။ အဝယ် &amp; အရောင်/Size Stock</button>
+  <button class="tab-btn" onclick="switchTab('tab-catalog', this)">၂။ ပစ္စည်းကုတ် &amp; Tier ဈေးနှုန်း</button>
+  <button class="tab-btn" onclick="switchTab('tab-orders', this)">၃။ နေ့စဉ် အော်ဒါ &amp; ဘောက်ချာ</button>
+  <button class="tab-btn" onclick="switchTab('tab-customers', this)">၄။ Customer CRM &amp; Repeat</button>
+  <button class="tab-btn" onclick="switchTab('tab-market', this)">၅။ Market Research</button>
+  <button class="tab-btn" onclick="switchTab('tab-cashbook', this)">၆။ ငွေစာရင်း &amp; လစဉ် P&amp;L</button>
+</nav>
+
+<main>
+  <!-- TAB 0: DASHBOARD -->
+  <section id="tab-dashboard" class="section active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="label">လက်ကျန် စုစုပေါင်းအထည် (Available Stock)</div>
+        <div class="val" id="kpi-stock-qty">0 ထည်</div>
+        <div class="sub" id="kpi-stock-val">Stock အရင်းတန်ဖိုး: 0 Ks</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">စုစုပေါင်း ရောင်းရငွေ (Sales Revenue)</div>
+        <div class="val" id="kpi-rev">0 Ks</div>
+        <div class="sub" id="kpi-units">ရောင်းပြီးအရေအတွက်: 0 ထည်</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">အကြမ်းဖျင်း အမြတ် (Gross Profit)</div>
+        <div class="val" id="kpi-gp">0 Ks</div>
+        <div class="sub" id="kpi-gm">Gross Margin: 0.0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">အသားတင် အမြတ် (Net Profit)</div>
+        <div class="val" id="kpi-np">0 Ks</div>
+        <div class="sub" id="kpi-nm">Net Margin: 0.0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">လက်ရှိ ငွေသားလက်ကျန် (Closing Cash)</div>
+        <div class="val" id="kpi-cash">0 Ks</div>
+        <div class="sub" id="kpi-cust-count">မှတ်တမ်းရှိ Customer: 0 ဦး</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">စနစ်တကျ လည်ပတ်ရန် အဆင့်ဆင့် လမ်းညွှန် (End-to-End Workflow)</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>အဆင့်</th>
+              <th>စနစ်အပိုင်း</th>
+              <th>ထည့်သွင်းရမည့် အချက်များ</th>
+              <th>ရရှိမည့် အကျိုးကျေးဇူး</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-gold">Step 1</span></td>
+              <td><strong>၁။ အဝယ် &amp; အရောင်/Size Stock</strong></td>
+              <td>ရက်စွဲ၊ SKU/Size၊ <strong>အရောင် (Color)</strong>၊ ဝယ်သည့်အရေအတွက် နှင့် ဝယ်ဈေး ထည့်ရန်</td>
+              <td>ဘယ် Size၊ ဘယ်အရောင် ဘယ်နှထည်ကျန်လဲ ချက်ချင်းသိပြီး Order အတည်ပြုနိုင်သည်</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-gold">Step 2</span></td>
+              <td><strong>၂။ ပစ္စည်းကုတ် &amp; Tier ဈေးနှုန်း</strong></td>
+              <td>SKU Code အလိုက် <code>1 / 3 / 5 / 10-29 / 30-49 / 50+</code> ရောင်းဈေးများ သတ်မှတ်ရန်</td>
+              <td>Tier တစ်ခုချင်းစီ၏ Gross Profit ကို တွက်ချက်ပြသည်</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-gold">Step 3</span></td>
+              <td><strong>၃။ နေ့စဉ် အော်ဒါ &amp; ဘောက်ချာ</strong></td>
+              <td>Customer တစ်ဦးတည်းမှ <strong>အထည်မျိုးစုံ/အရောင်မျိုးစုံ</strong> ကို စာရင်းထဲ ထည့်ပြီး တစ်ခါတည်း Confirm လုပ်ရန်</td>
+              <td>စုစုပေါင်းအထည်အရေအတွက်အလိုက် Tier ဈေးတွက်ပြီး <strong>ဘောက်ချာတစ်စောင်တည်း</strong> တွင် အကုန်စုစည်းထုတ်ပေးသည်</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-gold">Step 4</span></td>
+              <td><strong>၄။ Customer CRM &amp; Repeat</strong></td>
+              <td>ဝယ်ယူပြီးသား Customer များ၏ ဝယ်ယူမှုအကြိမ်ရေ၊ စုစုပေါင်း ဝယ်အားနှင့် မြို့နယ်/တိုင်း မှတ်တမ်း</td>
+              <td>Repeat Customer များကို ဂရုစိုက်ဆက်သွယ်နိုင်ပြီး Word-of-Mouth ဖြင့် ရောင်းအားတိုးစေသည်</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 1: PURCHASE & COLOR + SIZE STOCK -->
+  <section id="tab-stock" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">စက်ရုံမှ အထည်ဝယ်ယူမှု စာရင်း သွင်းရန် (Color + Size Purchase Entry)</div>
+      </div>
+      <div class="note-box">
+        စက်ရုံမှ ဝယ်ယူသည့်အခါ <strong>SKU/Size</strong> နှင့်အတူ <strong>အရောင် (Color)</strong> ကို ထည့်သွင်းမှတ်တမ်းတင်ပါ။ ဝယ်ယူပြီးသည်နှင့် အောက်ပါ <strong>အရောင် + Size အလိုက် Stock လက်ကျန်ဇယား</strong> တွင် အလိုအလျောက် တိုးလာပါမည်။
+      </div>
+      <form id="purchaseForm" onsubmit="savePurchaseItem(event)">
+        <input type="hidden" id="pur-edit-idx" value="-1" />
+        <div class="form-grid">
+          <div class="field">
+            <label>ဝယ်ယူသည့် ရက်စွဲ</label>
+            <input type="date" id="pur-date" required />
+          </div>
+          <div class="field">
+            <label>Item SKU Code &amp; Size (ရွေးရန် သို့မဟုတ် အသစ်ရိုက်ထည့်ရန်)</label>
+            <input type="text" id="pur-sku" required list="skuCatalogList" placeholder="ဥပမာ CT-PLN-180-M သို့မဟုတ် Item အသစ်ရိုက်ပါ" oninput="autoFillPurchaseCost()" onchange="autoFillPurchaseCost()" />
+          </div>
+          <div class="field">
+            <label>အထည်အမည် &amp; Size (Item အသစ်ဆိုလျှင်)</label>
+            <input type="text" id="pur-name" placeholder="ဥပမာ CT ပြောင် GSM-180 (Size L)" />
+          </div>
+          <div class="field">
+            <label>အရောင် (Color)</label>
+            <input type="text" id="pur-color" required list="colorOptions" placeholder="အနက် (Black) / အဖြူ (White)" />
+            <datalist id="colorOptions">
+              <option value="အနက် (Black)">
+              <option value="အဖြူ (White)">
+              <option value="မီးခိုး (Grey)">
+              <option value="အနီရင့် (Maroon/Red)">
+              <option value="အပြာရင့် (Navy)">
+              <option value="သံလွင် (Olive)">
+              <option value="ပန်းရောင် (Pink)">
+            </datalist>
+          </div>
+          <div class="field">
+            <label>ဝယ်ယူသည့် အရေအတွက် (Qty)</label>
+            <input type="number" id="pur-qty" required min="1" value="30" />
+          </div>
+          <div class="field">
+            <label>စက်ရုံ ဝယ်ဈေး/ထည် (Ks)</label>
+            <input type="number" id="pur-cost" required min="0" />
+          </div>
+          <div class="field">
+            <label>ငွေစာရင်း (Cashbook) ထဲ ထွက်ငွေမှတ်မလား?</label>
+            <select id="pur-cash">
+              <option value="yes">ဟုတ်ကဲ့ - Cashbook တွင် ထွက်ငွေမှတ်မည်</option>
+              <option value="no">မမှတ်ပါ - Stock သာ တိုးမည်</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>မှတ်ချက်</label>
+            <input type="text" id="pur-note" placeholder="၁,၀၀၀ ယူဈေး / Batch 1" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn-primary" id="pur-submit-btn">အဝယ်စာရင်း သိမ်းမည်</button>
+          <button type="button" class="btn-secondary" onclick="resetPurchaseForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">အရောင် + Size အလိုက် ရောင်းရန် လက်ကျန်အထည် စာရင်း (Color &amp; Size Stock)</div>
+      </div>
+      <div class="filter-row">
+        <select id="filter-stock-sku" onchange="renderColorStockBalance()">
+          <option value="ALL">SKU အားလုံး</option>
+        </select>
+        <input type="text" id="filter-stock-color" oninput="renderColorStockBalance()" placeholder="အရောင်ရှာရန် (ဥပမာ အနက်, Black)..." />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU Code</th>
+              <th>အထည်အမည် &amp; Size</th>
+              <th>အရောင် (Color)</th>
+              <th class="num">စုစုပေါင်း အဝယ်</th>
+              <th class="num">ရောင်းပြီးအထည်</th>
+              <th class="num">ရောင်းရန် လက်ကျန်</th>
+              <th class="num">Stock တန်ဖိုး (Cost)</th>
+              <th>Order Confirm အခြေအနေ</th>
+            </tr>
+          </thead>
+          <tbody id="colorStockBalanceBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">စက်ရုံ ဝယ်ယူမှု မှတ်တမ်းများ (Purchase History Log)</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ရက်စွဲ</th>
+              <th>SKU Code</th>
+              <th>အရောင်</th>
+              <th class="num">ဝယ်သည့်အရေအတွက်</th>
+              <th class="num">ဝယ်ဈေး/ထည်</th>
+              <th class="num">စုစုပေါင်း ဝယ်ငွေ</th>
+              <th>မှတ်ချက်</th>
+              <th>ပြင်/ဖျက်</th>
+            </tr>
+          </thead>
+          <tbody id="purchaseTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PRODUCT CATALOG & TIER PRICING -->
+  <section id="tab-catalog" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ပစ္စည်းကုတ် (SKU) နှင့် Tier ရောင်းဈေး အသစ်ထည့်ရန် / ပြင်ရန်</div>
+      </div>
+      <form id="catalogForm" onsubmit="saveCatalogItem(event)">
+        <input type="hidden" id="cat-edit-idx" value="-1" />
+        <div class="form-grid">
+          <div class="field">
+            <label>Item SKU Code</label>
+            <input type="text" id="cat-sku" required placeholder="CT-PLN-180-M" />
+          </div>
+          <div class="field">
+            <label>အထည်အမည် နှင့် Size</label>
+            <input type="text" id="cat-name" required placeholder="CT ပြောင် GSM-180 (M)" />
+          </div>
+          <div class="field">
+            <label>စက်ရုံ ၁,၀၀၀ ဝယ်ဈေး (Ks)</label>
+            <input type="number" id="cat-cost" required min="0" placeholder="6800" />
+          </div>
+          <div class="field">
+            <label>ထုပ်ပိုးခ/ထည် (Ks)</label>
+            <input type="number" id="cat-pack" required min="0" value="300" />
+          </div>
+          <div class="field">
+            <label>Low Stock သတိပေးအဆင့် (အရောင်/SKU)</label>
+            <input type="number" id="cat-min-stock" required min="0" value="10" />
+          </div>
+          <div class="field">
+            <label>၁ ထည် ဈေး</label>
+            <input type="number" id="cat-p1" required min="0" placeholder="9000" />
+          </div>
+          <div class="field">
+            <label>၃ ထည် ဈေး</label>
+            <input type="number" id="cat-p3" required min="0" placeholder="8000" />
+          </div>
+          <div class="field">
+            <label>၅ ထည် ဈေး</label>
+            <input type="number" id="cat-p5" required min="0" placeholder="7700" />
+          </div>
+          <div class="field">
+            <label>၁၀-၂၉ ထည် ဈေး</label>
+            <input type="number" id="cat-p10" required min="0" placeholder="7400" />
+          </div>
+          <div class="field">
+            <label>၃၀-၄၉ ထည် ဈေး</label>
+            <input type="number" id="cat-p30" required min="0" placeholder="7250" />
+          </div>
+          <div class="field">
+            <label>၅၀+ ထည် ဈေး</label>
+            <input type="number" id="cat-p50" required min="0" placeholder="7200" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn-primary" id="cat-submit-btn">စာရင်းသွင်းမည်</button>
+          <button type="button" class="btn-secondary" onclick="resetCatalogForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">SKU အလိုက် Tier ရောင်းဈေးနှင့် Gross Profit ဇယား</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU Code</th>
+              <th>အထည်အမည် &amp; Size</th>
+              <th class="num">စက်ရုံ ၁,၀၀၀ ဈေး</th>
+              <th class="num">၁ ထည် (GP)</th>
+              <th class="num">၃ ထည် (GP)</th>
+              <th class="num">၅ ထည် (GP)</th>
+              <th class="num">၁၀-၂၉ (GP)</th>
+              <th class="num">၃၀-၄၉ (GP)</th>
+              <th class="num">၅၀+ (GP)</th>
+              <th>ပြင်/ဖျက်</th>
+            </tr>
+          </thead>
+          <tbody id="catalogTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: DAILY ORDERS & MULTI-ITEM VOUCHER -->
+  <section id="tab-orders" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">နေ့စဉ် အော်ဒါ သွင်းရန် (Customer တစ်ဦး အထည်မျိုးစုံ တစ်စုတစည်း ဘောက်ချာ)</div>
+      </div>
+      <div class="note-box">
+        <strong>အထည်များစွာ တစ်ခါတည်း သွင်းနည်း:</strong> (၁) Customer အမည်၊ ဖုန်း၊ မြို့နယ် ဖြည့်ပါ။ (၂) အထည် ၁ မျိုးစီအတွက် SKU၊ အရောင်၊ Qty ရွေးပြီး <strong>"+ ဘောက်ချာစာရင်းထဲ ထည့်ရန်"</strong> ခလုတ်ကို ဆက်တိုက်နှိပ်ပါ။ (၃) စုံလင်ပါက <strong>"Order Confirm &amp; ဘောက်ချာထုတ်မည်"</strong> ကို တစ်ခါတည်း နှိပ်ရုံဖြင့် စုစုပေါင်း ဘောက်ချာတစ်စောင်တည်း ထွက်လာပါမည်။
+      </div>
+      <div class="stock-alert" id="orderStockAlert"></div>
+
+      <form id="orderForm" onsubmit="saveOrderVoucher(event)">
+        <input type="hidden" id="ord-edit-idx" value="-1" />
+        <div class="form-grid">
+          <div class="field">
+            <label>ရက်စွဲ</label>
+            <input type="date" id="ord-date" required />
+          </div>
+          <div class="field">
+            <label>Customer အမည်</label>
+            <input type="text" id="ord-cust" required placeholder="မသီတာ / ကိုကျော်" />
+          </div>
+          <div class="field">
+            <label>ဖုန်းနံပါတ် (Phone)</label>
+            <input type="text" id="ord-phone" required placeholder="09-xxxxxxxxx" />
+          </div>
+          <div class="field">
+            <label>မြို့နယ် (Township)</label>
+            <input type="text" id="ord-township" required placeholder="မော်လမြိုင် / လှိုင် / မန္တလေး" />
+          </div>
+          <div class="field">
+            <label>တိုင်း / ပြည်နယ် (Region / State)</label>
+            <input type="text" id="ord-region" required list="regionOptions" placeholder="မွန်ပြည်နယ် / ရန်ကုန်တိုင်း" />
+            <datalist id="regionOptions">
+              <option value="မွန်ပြည်နယ်">
+              <option value="ရန်ကုန်တိုင်း">
+              <option value="မန္တလေးတိုင်း">
+              <option value="ကရင်ပြည်နယ်">
+              <option value="တနင်္သာရီတိုင်း">
+              <option value="ပဲခူးတိုင်း">
+              <option value="ဧရာဝတီတိုင်း">
+              <option value="ရှမ်းပြည်နယ်">
+            </datalist>
+          </div>
+          <div class="field">
+            <label>ငွေပေးချေမှု အခြေအနေ</label>
+            <select id="ord-status">
+              <option value="Paid">ငွေရှင်းပြီး (Paid)</option>
+              <option value="COD">COD (ပို့ဆောင်ဆဲ)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Line Item Builder -->
+        <div style="background:rgba(212,175,55,0.06); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px;">
+          <div style="font-size:0.84rem; font-weight:700; color:var(--accent-bright); margin-bottom:10px;">
+            ဝယ်ယူမည့် အထည်တစ်မျိုးချင်း ထည့်သွင်းရန် (Add Apparel Line Item)
+          </div>
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="field">
+              <label>Item SKU Code &amp; Size</label>
+              <select id="ord-sku" onchange="refreshOrderColorOptions(); checkOrderStockAndPrice();"></select>
+            </div>
+            <div class="field">
+              <label>အရောင် (Color - Stock ပါပြသည်)</label>
+              <select id="ord-color" onchange="checkOrderStockAndPrice()"></select>
+            </div>
+            <div class="field">
+              <label>အရေအတွက် (Qty)</label>
+              <input type="number" id="ord-qty" min="1" value="1" oninput="checkOrderStockAndPrice()" />
+            </div>
+            <div class="field">
+              <label>ရောင်းဈေး/ထည် (Ks)</label>
+              <input type="number" id="ord-price" min="0" />
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn-add-line" onclick="addLineToDraftCart()">+ ဘောက်ချာစာရင်းထဲ ထည့်ရန် (Add Item)</button>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; color:var(--muted); cursor:pointer;">
+              <input type="checkbox" id="auto-bundle-tier" checked onchange="recalcDraftCartTierPrices()" style="width:auto;" />
+              စုစုပေါင်း ဝယ်ယူသည့် အထည်အရေအတွက် (Total Qty) အလိုက် Tier ဈေး အလိုအလျောက် ပြောင်းပေးမည်
+            </label>
+          </div>
+        </div>
+
+        <!-- Draft Cart Table -->
+        <div class="cart-panel">
+          <div class="cart-panel-header">
+            <div class="cart-panel-title">လက်ရှိ ဘောက်ချာထဲ ထည့်ထားသော အထည်စာရင်းများ (Current Voucher Items)</div>
+            <span class="badge badge-gold" id="draft-tier-badge">Total Qty: 0 ထည်</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>စဉ်</th>
+                  <th>SKU Code</th>
+                  <th>အထည်အမည်</th>
+                  <th>အရောင်</th>
+                  <th class="num">Qty</th>
+                  <th class="num">နှုန်းထား (Ks)</th>
+                  <th class="num">သင့်ငွေ (Ks)</th>
+                  <th>ဖယ်ရှားရန်</th>
+                </tr>
+              </thead>
+              <tbody id="draftCartBody"></tbody>
+            </table>
+          </div>
+          <div class="cart-totals-bar">
+            <div>စုစုပေါင်း အထည်: <strong id="draft-total-qty" style="color:var(--accent-bright);">0 ထည်</strong></div>
+            <div>စုစုပေါင်း ကျသင့်ငွေ: <strong id="draft-total-amt" style="color:var(--accent-bright); font-size:1.05rem;">0 Ks</strong></div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="submit" class="btn-primary" id="ord-submit-btn">Order Confirm &amp; ဘောက်ချာထုတ်မည်</button>
+          <button type="button" class="btn-secondary" onclick="resetOrderForm()">အသစ်ပြန်စမည် (Clear)</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">အော်ဒါ ဘောက်ချာ မှတ်တမ်းများ (Voucher Order Log)</div>
+        <div style="font-size:0.8rem; color:var(--muted);">* ယခင် ဘောက်ချာများကို <strong>"ပြင်"</strong> နှိပ်ပြီး အထည်အသစ် ထပ်ပေါင်းထည့်နိုင်ပါသည်</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Voucher No</th>
+              <th>ရက်စွဲ</th>
+              <th>Customer</th>
+              <th>ဖုန်းနံပါတ်</th>
+              <th>မြို့နယ် / တိုင်း</th>
+              <th>ဝယ်ယူသည့် အထည်စာရင်းများ (Items &amp; Colors)</th>
+              <th class="num">စုစုပေါင်း Qty</th>
+              <th class="num">စုစုပေါင်း ကျသင့်ငွေ</th>
+              <th class="num">Gross Profit</th>
+              <th>Status</th>
+              <th>ဘောက်ချာ / ပြင် / ဖျက်</th>
+            </tr>
+          </thead>
+          <tbody id="orderTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CUSTOMER CRM & RELATIONSHIP -->
+  <section id="tab-customers" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Customer Relationship &amp; Repeat Buyer Directory (CRM)</div>
+      </div>
+      <div class="note-box">
+        ဝယ်ယူအားပေးခဲ့သော Customer များ၏ <strong>ဖုန်းနံပါတ်၊ မြို့နယ်၊ တိုင်း/ပြည်နယ်၊ ဝယ်ယူခဲ့သည့် အကြိမ်ရေ (Voucher Count) နှင့် စုစုပေါင်း ဝယ်အား</strong> တို့ကို အလိုအလျောက် စုစည်းပေးထားပါသည်။
+      </div>
+      <div class="filter-row">
+        <input type="text" id="filter-cust-search" oninput="renderCustomerCRM()" placeholder="Customer အမည်၊ ဖုန်း၊ မြို့နယ် ရှာရန်..." />
+        <select id="filter-cust-region" onchange="renderCustomerCRM()">
+          <option value="ALL">တိုင်း/ပြည်နယ် အားလုံး</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer အမည်</th>
+              <th>ဖုန်းနံပါတ်</th>
+              <th>မြို့နယ်</th>
+              <th>တိုင်း / ပြည်နယ်</th>
+              <th class="num">ဘောက်ချာအကြိမ်ရေ</th>
+              <th class="num">ဝယ်ယူပြီးအထည်</th>
+              <th class="num">စုစုပေါင်း ဝယ်အား</th>
+              <th>နောက်ဆုံးဝယ်ယူရက်</th>
+              <th>Customer အမျိုးအစား</th>
+            </tr>
+          </thead>
+          <tbody id="customerCRMBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: MARKET RESEARCH -->
+  <section id="tab-market" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Market Research ပြိုင်ဘက်ဈေးနှုန်း မှတ်တမ်းသွင်းရန်</div>
+      </div>
+      <div class="note-box">
+        <strong>Item SKU Code</strong> နေရာတွင် ကိုယ့် Catalog ထဲက SKU ကို ရွေးနိုင်သလို ပြိုင်ဘက်ဆိုင်၏ SKU Code အသစ်များကိုလည်း <strong>လွတ်လပ်စာ ရိုက်ထည့်</strong> မှတ်တမ်းတင်နိုင်ပါသည်။
+      </div>
+      <form id="marketForm" onsubmit="saveMarketItem(event)">
+        <input type="hidden" id="mkt-edit-idx" value="-1" />
+        <div class="form-grid">
+          <div class="field">
+            <label>ရက်စွဲ</label>
+            <input type="date" id="mkt-date" required />
+          </div>
+          <div class="field">
+            <label>ပြိုင်ဘက်ဆိုင် အမည်</label>
+            <input type="text" id="mkt-comp" required placeholder="Fashion Matrix / Shwe Yee Oo" />
+          </div>
+          <div class="field">
+            <label>Item SKU Code</label>
+            <input type="text" id="mkt-sku" required list="skuCatalogList" placeholder="SKU ရိုက်ထည့်ရန် သို့မဟုတ် ရွေးရန် (ဥပမာ CT-PLN-180-M)" />
+            <datalist id="skuCatalogList"></datalist>
+          </div>
+          <div class="field">
+            <label>Quantity Tier</label>
+            <select id="mkt-tier" required>
+              <option value="1">1 ထည်</option>
+              <option value="3">3 ထည်</option>
+              <option value="5" selected>5 ထည်</option>
+              <option value="10">10 - 29 ထည်</option>
+              <option value="30">30 - 49 ထည်</option>
+              <option value="50">50+ ထည်</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ပြိုင်ဘက် ရောင်းဈေး (Ks)</label>
+            <input type="number" id="mkt-price" required min="0" placeholder="7700" />
+          </div>
+          <div class="field">
+            <label>မှတ်ချက်</label>
+            <input type="text" id="mkt-note" placeholder="GSM-180 Regular Fit" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn-primary" id="mkt-submit-btn">Market Data သိမ်းမည်</button>
+          <button type="button" class="btn-secondary" onclick="resetMarketForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ပြိုင်ဘက်ဈေးနှင့် ကိုယ့်လက်ရှိဈေး နှိုင်းယှဉ်ချက်ဇယား</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ရက်စွဲ</th>
+              <th>ပြိုင်ဘက်ဆိုင်</th>
+              <th>SKU Code</th>
+              <th>Tier</th>
+              <th class="num">ပြိုင်ဘက်ဈေး</th>
+              <th class="num">ကိုယ့်လက်ရှိဈေး</th>
+              <th class="num">ဈေးကွာဟချက်</th>
+              <th>အခြေအနေ</th>
+              <th>ပြင်/ဖျက်</th>
+            </tr>
+          </thead>
+          <tbody id="marketTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: CASHBOOK & P&L -->
+  <section id="tab-cashbook" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">စတင်ရင်းနှီးငွေ (Opening Balance) နှင့် ငွေဝင်ငွေထွက် / အသုံးစရိတ် စာရင်း</div>
+      </div>
+      <div class="form-grid" style="max-width:450px; margin-bottom:18px;">
+        <div class="field">
+          <label>စတင်ငွေသားလက်ကျန် (Opening Balance Ks)</label>
+          <input type="number" id="opening-balance" value="1000000" onchange="updateOpeningBalance()" />
+        </div>
+      </div>
+
+      <form id="cashForm" onsubmit="saveCashItem(event)">
+        <input type="hidden" id="cash-edit-idx" value="-1" />
+        <div class="form-grid">
+          <div class="field">
+            <label>ရက်စွဲ</label>
+            <input type="date" id="cash-date" required />
+          </div>
+          <div class="field">
+            <label>အမျိုးအစား (Type)</label>
+            <select id="cash-type" required>
+              <option value="Expense">ထွက်ငွေ / အသုံးစရိတ် (Expense)</option>
+              <option value="Purchase">စက်ရုံ အထည်ဝယ်ငွေ (Factory Stock)</option>
+              <option value="Income">အခြား ဝင်ငွေ (Other Income)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>စရိတ်ကုတ် (Expense Code)</label>
+            <select id="cash-code">
+              <option value="EXP-01">EXP-01: Ads / Marketing (ကြော်ငြာ)</option>
+              <option value="EXP-02">EXP-02: Packaging / Polybag (ထုပ်ပိုးခ)</option>
+              <option value="EXP-03">EXP-03: Delivery / Gate Fee (ပို့ခ)</option>
+              <option value="EXP-04">EXP-04: Return / Adjustment</option>
+              <option value="EXP-05">EXP-05: Other / Stock Purchase</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>အကြောင်းအရာ ဖော်ပြချက်</label>
+            <input type="text" id="cash-desc" required placeholder="TikTok Boost / ကားဂိတ်ခ" />
+          </div>
+          <div class="field">
+            <label>ငွေပမာဏ (Ks)</label>
+            <input type="number" id="cash-amount" required min="0" placeholder="30000" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn-primary" id="cash-submit-btn">ငွေစာရင်းသွင်းမည်</button>
+          <button type="button" class="btn-secondary" onclick="resetCashForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ငွေဝင်/ငွေထွက် နှင့် လက်ကျန်ငွေ ရှင်းတမ်း (Running Balance Carry-over)</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ရက်စွဲ</th>
+              <th>အမျိုးအစား</th>
+              <th>Code</th>
+              <th>အကြောင်းအရာ</th>
+              <th class="num">ဝင်ငွေ (In)</th>
+              <th class="num">ထွက်ငွေ (Out)</th>
+              <th class="num">လက်ကျန်ငွေ (Balance)</th>
+              <th>ပြင်/ဖျက်</th>
+            </tr>
+          </thead>
+          <tbody id="cashTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- VOUCHER MODAL -->
+<div class="modal-backdrop" id="voucherModal">
+  <div class="modal-box">
+    <div class="modal-top">
+      <div class="card-title">MT FASHION SHOP — Sales Voucher</div>
+      <button class="btn-secondary btn-sm" onclick="closeVoucherModal()">ပိတ်ရန် (✕)</button>
+    </div>
+
+    <div class="voucher-sheet" id="voucherContent">
+      <div class="voucher-header">
+        <div class="voucher-brand">
+          <img class="voucher-logo" src="data:image/jpeg;base64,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" alt="MT Fashion Shop" />
+          <div>
+            <div class="voucher-shop-name">MT FASHION SHOP</div>
+            <div class="voucher-tagline">Quality Apparel • Wholesale &amp; Retail</div>
+          </div>
+        </div>
+        <div class="voucher-meta">
+          <div class="v-no" id="v-no">MT-VCH-0001</div>
+          <div>ရက်စွဲ: <strong id="v-date">-</strong></div>
+          <div>အခြေအနေ: <strong id="v-status">-</strong></div>
+        </div>
+      </div>
+
+      <div class="voucher-cust-box">
+        <div><span class="lbl">Customer အမည်:</span> <strong id="v-cust">-</strong></div>
+        <div><span class="lbl">ဖုန်းနံပါတ်:</span> <strong id="v-phone">-</strong></div>
+        <div><span class="lbl">မြို့နယ်:</span> <strong id="v-township">-</strong></div>
+        <div><span class="lbl">တိုင်း / ပြည်နယ်:</span> <strong id="v-region">-</strong></div>
+      </div>
+
+      <table class="voucher-table">
+        <thead>
+          <tr>
+            <th style="width:42px;">စဉ်</th>
+            <th>အကြောင်းအရာ / SKU &amp; Size</th>
+            <th>အရောင်</th>
+            <th class="num">Qty</th>
+            <th class="num">နှုန်းထား</th>
+            <th class="num">သင့်ငွေ</th>
+          </tr>
+        </thead>
+        <tbody id="v-items-body"></tbody>
+      </table>
+
+      <div class="voucher-summary">
+        <div class="voucher-total-box">
+          <div class="voucher-total-row">
+            <span>စုစုပေါင်း အထည်:</span>
+            <strong id="v-total-qty">0 ထည်</strong>
+          </div>
+          <div class="voucher-total-row">
+            <span>Applied Tier:</span>
+            <strong id="v-tier">-</strong>
+          </div>
+          <div class="voucher-grand-total">
+            <span>စုစုပေါင်း ကျသင့်ငွေ:</span>
+            <span id="v-grand">0 Ks</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="voucher-footer">
+        <strong>MT FASHION SHOP</strong> မှ ဝယ်ယူအားပေးမှုကို အထူးကျေးဇူးတင်ရှိပါသည်။<br />
+        အရည်အသွေးကောင်းမွန်ပြီး နွေးထွေးသော ဝန်ဆောင်မှုဖြင့် အမြဲကြိုဆိုလျက်ရှိပါသည်။
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="downloadVoucherHTML()">ဘောက်ချာ ဖိုင်သိမ်းရန် (.html)</button>
+      <button class="btn-primary" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'mt_fashion_shop_erp_v4';
+  const LEGACY_STORAGE_KEYS = ['mt_fashion_shop_erp_v3', 'mt_fashion_shop_erp_v2', 'mt_fashion_shop_erp_v1'];
+  let currentVoucherIdx = -1;
+  let draftCart = [];
+
+  const defaultState = {
+    openingBalance: 1000000,
+    catalog: [
+      { sku: 'CT-PLN-180-S', name: 'CT ပြောင် GSM-180 (Size S)', cost: 5800, pack: 300, minStock: 10, p1: 7800, p3: 7000, p5: 6700, p10: 6400, p30: 6250, p50: 6200 },
+      { sku: 'CT-PLN-180-M', name: 'CT ပြောင် GSM-180 (Size M)', cost: 6800, pack: 300, minStock: 15, p1: 9000, p3: 8000, p5: 7700, p10: 7400, p30: 7250, p50: 7200 },
+      { sku: 'CT-PLN-180-L', name: 'CT ပြောင် GSM-180 (Size L)', cost: 7450, pack: 300, minStock: 15, p1: 9800, p3: 8800, p5: 8300, p10: 8100, p30: 7950, p50: 7900 },
+      { sku: 'CT-PLN-180-XL', name: 'CT ပြောင် GSM-180 (Size XL)', cost: 8650, pack: 300, minStock: 10, p1: 11200, p3: 10000, p5: 9500, p10: 9300, p30: 9150, p50: 9100 },
+      { sku: 'CT-PLN-180-2XL', name: 'CT ပြောင် GSM-180 (Size 2XL)', cost: 12300, pack: 300, minStock: 8, p1: 15200, p3: 14000, p5: 13500, p10: 13200, p30: 12850, p50: 12800 },
+      { sku: 'CT-STK-180-M', name: 'CT Sticker T-Shirt (Size M)', cost: 9900, pack: 400, minStock: 10, p1: 12800, p3: 11600, p5: 11100, p10: 10800, p30: 10600, p50: 10550 },
+      { sku: 'CT-CRP-240-L', name: 'CT GSM-240 ခါးတို Crop (L)', cost: 9500, pack: 400, minStock: 10, p1: 13500, p3: 12200, p5: 11500, p10: 11100, p30: 10800, p50: 10600 }
+    ],
+    purchases: [
+      { date: '2026-11-24', sku: 'CT-PLN-180-M', color: 'အနက် (Black)', qty: 60, cost: 6800, note: '၁,၀၀၀ ယူဈေး' },
+      { date: '2026-11-24', sku: 'CT-PLN-180-M', color: 'အဖြူ (White)', qty: 50, cost: 6800, note: '၁,၀၀၀ ယူဈေး' },
+      { date: '2026-11-25', sku: 'CT-PLN-180-L', color: 'မီးခိုး (Grey)', qty: 40, cost: 7450, note: '၁,၀၀၀ ယူဈေး' }
+    ],
+    orders: [
+      {
+        date: '2026-11-26',
+        cust: 'မသီတာ',
+        phone: '09-791122334',
+        township: 'မော်လမြိုင်',
+        region: 'မွန်ပြည်နယ်',
+        status: 'Paid',
+        items: [
+          { sku: 'CT-PLN-180-M', color: 'အနက် (Black)', qty: 3, price: 8000 }
+        ]
+      },
+      {
+        date: '2026-11-27',
+        cust: 'ကိုကျော် Reseller',
+        phone: '09-420011223',
+        township: 'လှိုင်',
+        region: 'ရန်ကုန်တိုင်း',
+        status: 'Paid',
+        items: [
+          { sku: 'CT-PLN-180-M', color: 'အဖြူ (White)', qty: 15, price: 7400 }
+        ]
+      },
+      {
+        date: '2026-11-28',
+        cust: 'ဒေါ်အေး Wholesale',
+        phone: '09-519988776',
+        township: 'ချမ်းအေးသာစံ',
+        region: 'မန္တလေးတိုင်း',
+        status: 'COD',
+        items: [
+          { sku: 'CT-PLN-180-L', color: 'မီးခိုး (Grey)', qty: 30, price: 7950 }
+        ]
+      }
+    ],
+    market: [
+      { date: '2026-11-25', comp: 'Fashion Matrix', sku: 'CT-PLN-180-M', tier: '5', price: 7700, note: 'GSM-180 Regular Fit' },
+      { date: '2026-11-25', comp: 'Shwe Yee Oo Fashion', sku: 'CT-PLN-180-M', tier: '30', price: 7350, note: '30-49 ထည်ဈေး' }
+    ],
+    cashbook: [
+      { date: '2026-11-25', type: 'Expense', code: 'EXP-01', desc: 'TikTok Video Boost', amount: 30000 },
+      { date: '2026-11-26', type: 'Expense', code: 'EXP-02', desc: 'Zip Bag & Brand Sticker', amount: 15000 },
+      { date: '2026-11-28', type: 'Expense', code: 'EXP-03', desc: 'ကားဂိတ် ပို့ခ', amount: 8000 }
+    ]
+  };
+
+  // Normalize legacy single-item orders into multi-item voucher structure seamlessly
+  function normalizeOrders(ordersArr) {
+    if (!Array.isArray(ordersArr)) return [];
+    return ordersArr.map(o => {
+      if (Array.isArray(o.items) && o.items.length > 0) {
+        return o;
+      }
+      return {
+        date: o.date,
+        cust: o.cust,
+        phone: o.phone || '',
+        township: o.township || '',
+        region: o.region || '',
+        status: o.status || 'Paid',
+        items: [
+          {
+            sku: o.sku,
+            color: o.color || 'သတ်မှတ်မထား',
+            qty: Number(o.qty) || 1,
+            price: Number(o.price) || 0
+          }
+        ]
+      };
+    });
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        parsed.orders = normalizeOrders(parsed.orders);
+        return parsed;
+      }
+      // Automatically migrate any saved data from previous browser storage versions
+      for (const oldKey of LEGACY_STORAGE_KEYS) {
+        const oldRaw = localStorage.getItem(oldKey);
+        if (oldRaw) {
+          const parsedOld = JSON.parse(oldRaw);
+          parsedOld.orders = normalizeOrders(parsedOld.orders || []);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsedOld));
+          return parsedOld;
+        }
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderAll();
+  }
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString('en-US');
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function buildColorStockList(excludeOrderIdx = -1) {
+    const map = new Map();
+    state.purchases.forEach(p => {
+      const key = `${p.sku}||${p.color}`;
+      if (!map.has(key)) map.set(key, { sku: p.sku, color: p.color, purchased: 0, sold: 0 });
+      map.get(key).purchased += Number(p.qty) || 0;
+    });
+    state.orders.forEach((o, idx) => {
+      if (idx === excludeOrderIdx) return;
+      const items = Array.isArray(o.items) ? o.items : [];
+      items.forEach(it => {
+        const key = `${it.sku}||${it.color || 'သတ်မှတ်မထား'}`;
+        if (!map.has(key)) map.set(key, { sku: it.sku, color: it.color || 'သတ်မှတ်မထား', purchased: 0, sold: 0 });
+        map.get(key).sold += Number(it.qty) || 0;
+      });
+    });
+    return Array.from(map.values()).map(entry => {
+      const cat = state.catalog.find(c => c.sku === entry.sku);
+      return {
+        ...entry,
+        name: cat ? cat.name : entry.sku,
+        cost: cat ? (Number(cat.cost) || 0) : 0,
+        minStock: cat ? (Number(cat.minStock) || 10) : 10,
+        available: entry.purchased - entry.sold
+      };
+    });
+  }
+
+  function getAvailableForColor(sku, color, excludeOrderIdx = -1) {
+    const list = buildColorStockList(excludeOrderIdx);
+    const found = list.find(x => x.sku === sku && x.color === color);
+    const baseAvail = found ? found.available : 0;
+    const inDraft = draftCart
+      .filter(d => d.sku === sku && d.color === color)
+      .reduce((sum, d) => sum + (Number(d.qty) || 0), 0);
+    return baseAvail - inDraft;
+  }
+
+  function getTierForQty(item, qty) {
+    if (qty >= 50) return { label: '50+ ထည်', price: item.p50 };
+    if (qty >= 30) return { label: '30-49 ထည်', price: item.p30 };
+    if (qty >= 10) return { label: '10-29 ထည်', price: item.p10 };
+    if (qty >= 5) return { label: '5 ထည်', price: item.p5 };
+    if (qty >= 3) return { label: '3 ထည်', price: item.p3 };
+    return { label: '1 ထည်', price: item.p1 };
+  }
+
+  function getPriceForTierCode(item, tierCode) {
+    if (tierCode === '1') return item.p1;
+    if (tierCode === '3') return item.p3;
+    if (tierCode === '5') return item.p5;
+    if (tierCode === '10') return item.p10;
+    if (tierCode === '30') return item.p30;
+    return item.p50;
+  }
+
+  // --- COLOR + SIZE STOCK & PURCHASES ---
+  function renderColorStockBalance() {
+    const body = document.getElementById('colorStockBalanceBody');
+    body.innerHTML = '';
+
+    const filterSku = document.getElementById('filter-stock-sku').value;
+    const filterColor = (document.getElementById('filter-stock-color').value || '').trim().toLowerCase();
+
+    const list = buildColorStockList().filter(row => {
+      const matchSku = filterSku === 'ALL' || row.sku === filterSku;
+      const matchCol = !filterColor || row.color.toLowerCase().includes(filterColor);
+      return matchSku && matchCol;
+    });
+
+    list.forEach(row => {
+      const val = Math.max(0, row.available) * row.cost;
+      let badge = '<span class="badge badge-green">Confirm လုပ်နိုင်သည်</span>';
+      if (row.available <= 0) badge = '<span class="badge badge-red">အရောင် Stock ကုန်ပြီ</span>';
+      else if (row.available <= row.minStock) badge = `<span class="badge badge-amber">Stock နည်းနေသည် (${row.minStock} အောက်)</span>`;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${row.sku}</strong></td>
+        <td>${row.name}</td>
+        <td><span class="badge badge-gold">${row.color}</span></td>
+        <td class="num">${fmt(row.purchased)}</td>
+        <td class="num">${fmt(row.sold)}</td>
+        <td class="num"><strong>${fmt(row.available)} ထည်</strong></td>
+        <td class="num">${fmt(val)} Ks</td>
+        <td>${badge}</td>
+      `;
+      body.appendChild(tr);
+    });
+
+    const purBody = document.getElementById('purchaseTableBody');
+    purBody.innerHTML = '';
+    state.purchases.forEach((p, idx) => {
+      const tot = (Number(p.qty) || 0) * (Number(p.cost) || 0);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${p.date}</td>
+        <td><strong>${p.sku}</strong></td>
+        <td><span class="badge badge-gold">${p.color}</span></td>
+        <td class="num">${fmt(p.qty)}</td>
+        <td class="num">${fmt(p.cost)} Ks</td>
+        <td class="num"><strong>${fmt(tot)} Ks</strong></td>
+        <td>${p.note || '-'}</td>
+        <td>
+          <button class="btn-sm btn-edit" onclick="editPurchase(${idx})">ပြင်</button>
+          <button class="btn-sm btn-danger" onclick="deletePurchase(${idx})">ဖျက်</button>
+        </td>
+      `;
+      purBody.appendChild(tr);
+    });
+  }
+
+  function autoFillPurchaseCost() {
+    const sku = (document.getElementById('pur-sku').value || '').trim().toUpperCase();
+    const item = state.catalog.find(c => c.sku.toUpperCase() === sku);
+    const nameInput = document.getElementById('pur-name');
+    if (item) {
+      document.getElementById('pur-cost').value = item.cost;
+      if (nameInput && !nameInput.value) nameInput.placeholder = item.name;
+    } else if (nameInput) {
+      nameInput.placeholder = 'ဥပမာ CT ပြောင် GSM-180 (Size L)';
+    }
+  }
+
+  function savePurchaseItem(e) {
+    e.preventDefault();
+    const idx = parseInt(document.getElementById('pur-edit-idx').value, 10);
+    const sku = document.getElementById('pur-sku').value.trim().toUpperCase();
+    const customName = (document.getElementById('pur-name') ? document.getElementById('pur-name').value.trim() : '');
+    const qty = Number(document.getElementById('pur-qty').value);
+    const cost = Number(document.getElementById('pur-cost').value);
+    const pack = 300;
+    const existingCat = state.catalog.find(c => c.sku.toUpperCase() === sku);
+    if (!existingCat && sku) {
+      const base = cost + pack;
+      state.catalog.push({
+        sku,
+        name: customName || sku,
+        cost,
+        pack,
+        minStock: 10,
+        p1: Math.round(base * 1.25 / 100) * 100,
+        p3: Math.round(base * 1.15 / 100) * 100,
+        p5: Math.round(base * 1.10 / 100) * 100,
+        p10: Math.round(base * 1.07 / 100) * 100,
+        p30: Math.round(base * 1.05 / 100) * 100,
+        p50: Math.round(base * 1.04 / 100) * 100
+      });
+    } else if (existingCat && customName) {
+      existingCat.name = customName;
+    }
+    const obj = {
+      date: document.getElementById('pur-date').value,
+      sku,
+      color: document.getElementById('pur-color').value.trim(),
+      qty,
+      cost,
+      note: document.getElementById('pur-note').value.trim()
+    };
+    if (idx >= 0) state.purchases[idx] = obj;
+    else {
+      state.purchases.push(obj);
+      if (document.getElementById('pur-cash').value === 'yes') {
+        state.cashbook.push({
+          date: obj.date,
+          type: 'Purchase',
+          code: 'EXP-05',
+          desc: `အထည်ဝယ်ယူမှု (${obj.sku} - ${obj.color} x ${qty})`,
+          amount: qty * cost
+        });
+      }
+    }
+    resetPurchaseForm();
+    saveState();
+  }
+
+  function editPurchase(idx) {
+    const p = state.purchases[idx];
+    document.getElementById('pur-edit-idx').value = idx;
+    document.getElementById('pur-date').value = p.date;
+    document.getElementById('pur-sku').value = p.sku;
+    const foundCat = state.catalog.find(c => c.sku.toUpperCase() === String(p.sku).toUpperCase());
+    if (document.getElementById('pur-name')) document.getElementById('pur-name').value = foundCat ? foundCat.name : '';
+    document.getElementById('pur-color').value = p.color;
+    document.getElementById('pur-qty').value = p.qty;
+    document.getElementById('pur-cost').value = p.cost;
+    document.getElementById('pur-note').value = p.note || '';
+    document.getElementById('pur-submit-btn').textContent = 'ပြင်ဆင်မှု သိမ်းမည်';
+  }
+
+  function deletePurchase(idx) {
+    if (confirm('ဤ အဝယ်စာရင်းကို ဖျက်မှာ သေချာပါသလား?')) {
+      state.purchases.splice(idx, 1);
+      saveState();
+    }
+  }
+
+  function resetPurchaseForm() {
+    document.getElementById('purchaseForm').reset();
+    document.getElementById('pur-date').valueAsDate = new Date();
+    document.getElementById('pur-qty').value = 30;
+    document.getElementById('pur-edit-idx').value = '-1';
+    if (document.getElementById('pur-name')) document.getElementById('pur-name').value = '';
+    document.getElementById('pur-submit-btn').textContent = 'အဝယ်စာရင်း သိမ်းမည်';
+    autoFillPurchaseCost();
+  }
+
+  // --- CATALOG ---
+  function renderCatalog() {
+    const tbody = document.getElementById('catalogTableBody');
+    tbody.innerHTML = '';
+    state.catalog.forEach((item, idx) => {
+      const baseCost = item.cost + item.pack;
+      const gp1 = item.p1 - baseCost;
+      const gp3 = item.p3 - baseCost;
+      const gp5 = item.p5 - baseCost;
+      const gp10 = item.p10 - baseCost;
+      const gp30 = item.p30 - baseCost;
+      const gp50 = item.p50 - baseCost;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${item.sku}</strong></td>
+        <td>${item.name}</td>
+        <td class="num">${fmt(item.cost)} <span style="color:var(--muted);font-size:0.75rem;">(+${fmt(item.pack)})</span></td>
+        <td class="num">${fmt(item.p1)} <span class="badge ${gp1>=0?'badge-green':'badge-red'}">${gp1>=0?'+':''}${fmt(gp1)}</span></td>
+        <td class="num">${fmt(item.p3)} <span class="badge ${gp3>=0?'badge-green':'badge-red'}">${gp3>=0?'+':''}${fmt(gp3)}</span></td>
+        <td class="num">${fmt(item.p5)} <span class="badge ${gp5>=0?'badge-green':'badge-red'}">${gp5>=0?'+':''}${fmt(gp5)}</span></td>
+        <td class="num">${fmt(item.p10)} <span class="badge ${gp10>=0?'badge-green':'badge-red'}">${gp10>=0?'+':''}${fmt(gp10)}</span></td>
+        <td class="num">${fmt(item.p30)} <span class="badge ${gp30>=0?'badge-green':'badge-red'}">${gp30>=0?'+':''}${fmt(gp30)}</span></td>
+        <td class="num">${fmt(item.p50)} <span class="badge ${gp50>=0?'badge-green':'badge-red'}">${gp50>=0?'+':''}${fmt(gp50)}</span></td>
+        <td>
+          <button class="btn-sm btn-edit" onclick="editCatalog(${idx})">ပြင်</button>
+          <button class="btn-sm btn-danger" onclick="deleteCatalog(${idx})">ဖျက်</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const ordSkuSel = document.getElementById('ord-sku');
+    if (ordSkuSel) {
+      const prevOrd = ordSkuSel.value;
+      ordSkuSel.innerHTML = state.catalog.map(i => `<option value="${i.sku}">${i.sku} - ${i.name}</option>`).join('');
+      if (prevOrd && state.catalog.some(i => i.sku === prevOrd)) ordSkuSel.value = prevOrd;
+    }
+
+    const skuList = document.getElementById('skuCatalogList');
+    if (skuList) {
+      skuList.innerHTML = state.catalog.map(i => `<option value="${i.sku}">${i.name}</option>`).join('');
+    }
+
+    const filterSkuSel = document.getElementById('filter-stock-sku');
+    const prevFilterSku = filterSkuSel.value;
+    filterSkuSel.innerHTML = '<option value="ALL">SKU အားလုံး</option>' +
+      state.catalog.map(i => `<option value="${i.sku}">${i.sku} - ${i.name}</option>`).join('');
+    if (prevFilterSku) filterSkuSel.value = prevFilterSku;
+
+    refreshOrderColorOptions();
+  }
+
+  function saveCatalogItem(e) {
+    e.preventDefault();
+    const idx = parseInt(document.getElementById('cat-edit-idx').value, 10);
+    const obj = {
+      sku: document.getElementById('cat-sku').value.trim().toUpperCase(),
+      name: document.getElementById('cat-name').value.trim(),
+      cost: Number(document.getElementById('cat-cost').value),
+      pack: Number(document.getElementById('cat-pack').value),
+      minStock: Number(document.getElementById('cat-min-stock').value),
+      p1: Number(document.getElementById('cat-p1').value),
+      p3: Number(document.getElementById('cat-p3').value),
+      p5: Number(document.getElementById('cat-p5').value),
+      p10: Number(document.getElementById('cat-p10').value),
+      p30: Number(document.getElementById('cat-p30').value),
+      p50: Number(document.getElementById('cat-p50').value),
+    };
+    if (idx >= 0) state.catalog[idx] = obj;
+    else state.catalog.push(obj);
+    resetCatalogForm();
+    saveState();
+  }
+
+  function editCatalog(idx) {
+    const it = state.catalog[idx];
+    document.getElementById('cat-edit-idx').value = idx;
+    document.getElementById('cat-sku').value = it.sku;
+    document.getElementById('cat-name').value = it.name;
+    document.getElementById('cat-cost').value = it.cost;
+    document.getElementById('cat-pack').value = it.pack;
+    document.getElementById('cat-min-stock').value = it.minStock || 10;
+    document.getElementById('cat-p1').value = it.p1;
+    document.getElementById('cat-p3').value = it.p3;
+    document.getElementById('cat-p5').value = it.p5;
+    document.getElementById('cat-p10').value = it.p10;
+    document.getElementById('cat-p30').value = it.p30;
+    document.getElementById('cat-p50').value = it.p50;
+    document.getElementById('cat-submit-btn').textContent = 'ပြင်ဆင်မှု သိမ်းမည်';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteCatalog(idx) {
+    if (confirm('ဤ SKU စာရင်းကို ဖျက်မှာ သေချာပါသလား?')) {
+      state.catalog.splice(idx, 1);
+      saveState();
+    }
+  }
+
+  function resetCatalogForm() {
+    document.getElementById('catalogForm').reset();
+    document.getElementById('cat-pack').value = 300;
+    document.getElementById('cat-min-stock').value = 10;
+    document.getElementById('cat-edit-idx').value = '-1';
+    document.getElementById('cat-submit-btn').textContent = 'စာရင်းသွင်းမည်';
+  }
+
+  // --- MULTI-ITEM DRAFT CART & ORDERS ---
+  function refreshOrderColorOptions(selectedColor = '') {
+    const sku = document.getElementById('ord-sku').value;
+    const editIdx = parseInt(document.getElementById('ord-edit-idx').value, 10);
+    const colSel = document.getElementById('ord-color');
+    const list = buildColorStockList(editIdx).filter(x => x.sku === sku);
+
+    if (list.length === 0) {
+      colSel.innerHTML = `<option value="အထည်သား/အရောင်သစ်">အထည်သား/အရောင်သစ် [ကျန်: 0]</option>`;
+    } else {
+      colSel.innerHTML = list.map(x => {
+        const inDraft = draftCart.filter(d => d.sku === sku && d.color === x.color).reduce((s, d) => s + d.qty, 0);
+        const rem = x.available - inDraft;
+        return `<option value="${x.color}">${x.color} [ကျန်: ${rem} ထည်]</option>`;
+      }).join('');
+    }
+    if (selectedColor && Array.from(colSel.options).some(o => o.value === selectedColor)) {
+      colSel.value = selectedColor;
+    }
+  }
+
+  function checkOrderStockAndPrice() {
+    const sku = document.getElementById('ord-sku').value;
+    const color = document.getElementById('ord-color').value;
+    const qty = Number(document.getElementById('ord-qty').value) || 1;
+    const editIdx = parseInt(document.getElementById('ord-edit-idx').value, 10);
+    const item = state.catalog.find(c => c.sku === sku);
+    const alertEl = document.getElementById('orderStockAlert');
+
+    if (item) {
+      const draftTotalQty = draftCart.reduce((s, d) => s + (Number(d.qty) || 0), 0);
+      const useBundle = document.getElementById('auto-bundle-tier').checked;
+      const effectiveQtyForTier = useBundle ? (draftTotalQty + qty) : qty;
+      const tierInfo = getTierForQty(item, effectiveQtyForTier);
+      document.getElementById('ord-price').value = tierInfo.price;
+
+      const avail = getAvailableForColor(sku, color, editIdx);
+      if (qty > avail) {
+        alertEl.style.display = 'block';
+        alertEl.textContent = `သတိပေးချက်: ${sku} (${color}) အတွက် လက်ကျန် ${avail} ထည်သာ ရှိပါသည် (ထည့်သွင်းလိုသည့် ${qty} ထည် ထက် ပိုနေပါသည်)။`;
+      } else {
+        alertEl.style.display = 'none';
+      }
+    }
+  }
+
+  function recalcDraftCartTierPrices() {
+    const useBundle = document.getElementById('auto-bundle-tier').checked;
+    const totalQty = draftCart.reduce((s, d) => s + (Number(d.qty) || 0), 0);
+    draftCart.forEach(line => {
+      const cat = state.catalog.find(c => c.sku === line.sku);
+      if (cat) {
+        const tierQty = useBundle ? totalQty : line.qty;
+        line.price = getTierForQty(cat, tierQty).price;
+      }
+    });
+    renderDraftCart();
+    checkOrderStockAndPrice();
+  }
+
+  function addLineToDraftCart() {
+    const sku = document.getElementById('ord-sku').value;
+    const color = document.getElementById('ord-color').value;
+    const qty = Number(document.getElementById('ord-qty').value) || 0;
+    const price = Number(document.getElementById('ord-price').value) || 0;
+    const editIdx = parseInt(document.getElementById('ord-edit-idx').value, 10);
+
+    if (!sku || qty <= 0) {
+      alert('အထည် SKU နှင့် အရေအတွက် မှန်ကန်စွာ ထည့်ပါ။');
+      return;
+    }
+
+    const avail = getAvailableForColor(sku, color, editIdx);
+    if (qty > avail) {
+      const ok = confirm(`${sku} (${color}) လက်ကျန် ${avail} ထည်သာ ရှိပါသည်။ ဆက်လက်ထည့်သွင်းမှာ သေချာပါသလား?`);
+      if (!ok) return;
+    }
+
+    const existing = draftCart.find(d => d.sku === sku && d.color === color);
+    if (existing) {
+      existing.qty += qty;
+      existing.price = price;
+    } else {
+      draftCart.push({ sku, color, qty, price });
+    }
+
+    if (document.getElementById('auto-bundle-tier').checked) {
+      recalcDraftCartTierPrices();
+    } else {
+      renderDraftCart();
+    }
+
+    document.getElementById('ord-qty').value = 1;
+    refreshOrderColorOptions();
+    checkOrderStockAndPrice();
+  }
+
+  function removeDraftLine(lineIdx) {
+    draftCart.splice(lineIdx, 1);
+    if (document.getElementById('auto-bundle-tier').checked) {
+      recalcDraftCartTierPrices();
+    } else {
+      renderDraftCart();
+    }
+    refreshOrderColorOptions();
+    checkOrderStockAndPrice();
+  }
+
+  function renderDraftCart() {
+    const tbody = document.getElementById('draftCartBody');
+    tbody.innerHTML = '';
+
+    let totQty = 0;
+    let totAmt = 0;
+
+    if (draftCart.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:14px;">ဘောက်ချာစာရင်းထဲ အထည် မထည့်ရသေးပါ — အပေါ်မှ SKU, အရောင်, Qty ရွေးပြီး "+ ဘောက်ချာစာရင်းထဲ ထည့်ရန်" ကို နှိပ်ပါ</td></tr>`;
+    } else {
+      draftCart.forEach((line, idx) => {
+        const cat = state.catalog.find(c => c.sku === line.sku);
+        const sub = (Number(line.qty) || 0) * (Number(line.price) || 0);
+        totQty += Number(line.qty) || 0;
+        totAmt += sub;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td><strong>${line.sku}</strong></td>
+          <td>${cat ? cat.name : line.sku}</td>
+          <td><span class="badge badge-gold">${line.color}</span></td>
+          <td class="num">${fmt(line.qty)} ထည်</td>
+          <td class="num">${fmt(line.price)} Ks</td>
+          <td class="num"><strong>${fmt(sub)} Ks</strong></td>
+          <td><button type="button" class="btn-sm btn-danger" onclick="removeDraftLine(${idx})">ဖျက်</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('draft-total-qty').textContent = `${fmt(totQty)} ထည်`;
+    document.getElementById('draft-total-amt').textContent = `${fmt(totAmt)} Ks`;
+    document.getElementById('draft-tier-badge').textContent = `စုစုပေါင်း: ${fmt(totQty)} ထည် (${draftCart.length} မျိုး)`;
+  }
+
+  function renderOrders() {
+    const tbody = document.getElementById('orderTableBody');
+    tbody.innerHTML = '';
+    state.orders.forEach((o, idx) => {
+      const items = Array.isArray(o.items) ? o.items : [];
+      const vNo = `MT-VCH-${String(idx + 1).padStart(4, '0')}`;
+
+      let totalQty = 0;
+      let totalRev = 0;
+      let totalGP = 0;
+
+      const itemsSummaryHtml = items.map(it => {
+        const cat = state.catalog.find(c => c.sku === it.sku);
+        const unitCost = cat ? (cat.cost + cat.pack) : 0;
+        const q = Number(it.qty) || 0;
+        const p = Number(it.price) || 0;
+        totalQty += q;
+        totalRev += q * p;
+        totalGP += q * (p - unitCost);
+        return `<div><strong>${it.sku}</strong> <span class="badge badge-gold">${it.color}</span> × ${fmt(q)} (${fmt(p)} Ks)</div>`;
+      }).join('');
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="badge badge-blue">${vNo}</span></td>
+        <td>${o.date}</td>
+        <td><strong>${o.cust}</strong></td>
+        <td>${o.phone || '-'}</td>
+        <td>${o.township || '-'}<div style="font-size:0.75rem;color:var(--muted);">${o.region || ''}</div></td>
+        <td style="white-space:normal; min-width:230px;">${itemsSummaryHtml}</td>
+        <td class="num"><strong>${fmt(totalQty)} ထည်</strong></td>
+        <td class="num"><strong>${fmt(totalRev)} Ks</strong></td>
+        <td class="num"><span class="badge ${totalGP>=0?'badge-green':'badge-red'}">${totalGP>=0?'+':''}${fmt(totalGP)} Ks</span></td>
+        <td><span class="badge ${o.status==='Paid'?'badge-green':'badge-amber'}">${o.status}</span></td>
+        <td>
+          <button class="btn-sm btn-voucher" onclick="openVoucherModal(${idx})">ဘောက်ချာ</button>
+          <button class="btn-sm btn-edit" onclick="editOrder(${idx})">ပြင်</button>
+          <button class="btn-sm btn-danger" onclick="deleteOrder(${idx})">ဖျက်</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function saveOrderVoucher(e) {
+    e.preventDefault();
+    const idx = parseInt(document.getElementById('ord-edit-idx').value, 10);
+
+    if (draftCart.length === 0) {
+      const sku = document.getElementById('ord-sku').value;
+      const color = document.getElementById('ord-color').value;
+      const qty = Number(document.getElementById('ord-qty').value) || 0;
+      const price = Number(document.getElementById('ord-price').value) || 0;
+      if (sku && qty > 0) {
+        draftCart.push({ sku, color, qty, price });
+      }
+    }
+
+    if (draftCart.length === 0) {
+      alert('ဘောက်ချာထဲ အနည်းဆုံး အထည် ၁ မျိုး ထည့်သွင်းပါ။');
+      return;
+    }
+
+    const obj = {
+      date: document.getElementById('ord-date').value,
+      cust: document.getElementById('ord-cust').value.trim(),
+      phone: document.getElementById('ord-phone').value.trim(),
+      township: document.getElementById('ord-township').value.trim(),
+      region: document.getElementById('ord-region').value.trim(),
+      status: document.getElementById('ord-status').value,
+      items: JSON.parse(JSON.stringify(draftCart))
+    };
+
+    let targetIdx = idx;
+    if (idx >= 0) {
+      state.orders[idx] = obj;
+    } else {
+      state.orders.push(obj);
+      targetIdx = state.orders.length - 1;
+    }
+    resetOrderForm();
+    saveState();
+    openVoucherModal(targetIdx);
+  }
+
+  function openVoucherModal(idx) {
+    const o = state.orders[idx];
+    if (!o) return;
+    currentVoucherIdx = idx;
+    const items = Array.isArray(o.items) ? o.items : [];
+    const vNo = `MT-VCH-${String(idx + 1).padStart(4, '0')}`;
+
+    document.getElementById('v-no').textContent = vNo;
+    document.getElementById('v-date').textContent = o.date;
+    document.getElementById('v-status').textContent = o.status;
+    document.getElementById('v-cust').textContent = o.cust;
+    document.getElementById('v-phone').textContent = o.phone || '-';
+    document.getElementById('v-township').textContent = o.township || '-';
+    document.getElementById('v-region').textContent = o.region || '-';
+
+    const vBody = document.getElementById('v-items-body');
+    vBody.innerHTML = '';
+    let totalQty = 0;
+    let grandTotal = 0;
+
+    items.forEach((it, i) => {
+      const cat = state.catalog.find(c => c.sku === it.sku);
+      const q = Number(it.qty) || 0;
+      const p = Number(it.price) || 0;
+      const sub = q * p;
+      totalQty += q;
+      grandTotal += sub;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td><strong>${it.sku}</strong><div style="font-size:0.78rem;color:#c7e2d6;">${cat ? cat.name : it.sku}</div></td>
+        <td><strong>${it.color || '-'}</strong></td>
+        <td class="num">${fmt(q)} ထည်</td>
+        <td class="num">${fmt(p)} Ks</td>
+        <td class="num"><strong>${fmt(sub)} Ks</strong></td>
+      `;
+      vBody.appendChild(tr);
+    });
+
+    const sampleCat = items.length > 0 ? state.catalog.find(c => c.sku === items[0].sku) : null;
+    const tierLabel = sampleCat ? getTierForQty(sampleCat, totalQty).label : `${fmt(totalQty)} ထည်`;
+
+    document.getElementById('v-total-qty').textContent = `${fmt(totalQty)} ထည် (${items.length} မျိုး)`;
+    document.getElementById('v-tier').textContent = tierLabel;
+    document.getElementById('v-grand').textContent = `${fmt(grandTotal)} Ks`;
+
+    document.getElementById('voucherModal').classList.add('open');
+  }
+
+  function closeVoucherModal() {
+    document.getElementById('voucherModal').classList.remove('open');
+  }
+
+  function downloadVoucherHTML() {
+    const o = state.orders[currentVoucherIdx];
+    const sheetHtml = document.getElementById('voucherContent').outerHTML;
+    const fullDoc = `<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <title>MT Fashion Shop Voucher</title>
+  <style>
+    body {
+      font-family: 'Pyidaungsu', 'Myanmar Text', system-ui, sans-serif;
+      background: #071b14;
+      color: #f8fafc;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+    .voucher-sheet {
+      width: 100%;
+      max-width: 720px;
+      background: radial-gradient(circle at top, #0d3325 0%, #071f16 70%, #04140e 100%);
+      border: 2px solid #d4af37;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: inset 0 0 0 1px rgba(243, 210, 103, 0.35);
+    }
+    .voucher-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.6); padding-bottom: 14px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .voucher-brand { display: flex; align-items: center; gap: 14px; }
+    .voucher-logo {
+      width: 76px; height: 76px; border-radius: 50%; object-fit: cover;
+      border: 2.5px solid #f3d267; box-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
+    }
+    .voucher-shop-name { font-size: 1.3rem; font-weight: 800; color: #f3d267; letter-spacing: 0.6px; }
+    .voucher-tagline { font-size: 0.8rem; color: #c7e2d6; }
+    .voucher-meta { text-align: right; font-size: 0.84rem; }
+    .voucher-meta .v-no { font-size: 0.95rem; font-weight: 800; color: #f3d267; margin-bottom: 3px; }
+    .voucher-cust-box {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 18px;
+      background: rgba(4, 18, 13, 0.65); border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.85rem;
+    }
+    .voucher-cust-box span.lbl { color: #9ec4b5; }
+    .voucher-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 0.85rem; }
+    .voucher-table th {
+      background: rgba(212, 175, 55, 0.16); color: #f3d267;
+      border: 1px solid rgba(212, 175, 55, 0.35); padding: 8px 10px; text-align: left;
+    }
+    .voucher-table td {
+      border: 1px solid rgba(212, 175, 55, 0.25); padding: 9px 10px;
+      background: rgba(5, 22, 16, 0.45);
+    }
+    .num { text-align: right; }
+    .voucher-summary { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+    .voucher-total-box {
+      min-width: 280px; background: rgba(4, 18, 13, 0.75);
+      border: 1px solid #d4af37; border-radius: 8px; padding: 12px 14px; font-size: 0.88rem;
+    }
+    .voucher-total-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .voucher-grand-total {
+      display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 800;
+      color: #f3d267; border-top: 1px solid rgba(212, 175, 55, 0.45); padding-top: 8px; margin-top: 6px;
+    }
+    .voucher-footer {
+      text-align: center; border-top: 1px dashed rgba(212, 175, 55, 0.5);
+      padding-top: 12px; font-size: 0.82rem; color: #d8efe4;
+    }
+    .voucher-footer strong { color: #f3d267; }
+  </style>
+</head>
+<body>${sheetHtml}</body>
+</html>`;
+    const blob = new Blob([fullDoc], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const safeCust = (o && o.cust ? o.cust.replace(/[^a-zA-Z0-9က-႟_-]/g, '_') : 'Voucher');
+    a.download = `MT_Fashion_Voucher_${safeCust}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function editOrder(idx) {
+    const o = state.orders[idx];
+    document.getElementById('ord-edit-idx').value = idx;
+    document.getElementById('ord-date').value = o.date;
+    document.getElementById('ord-cust').value = o.cust;
+    document.getElementById('ord-phone').value = o.phone || '';
+    document.getElementById('ord-township').value = o.township || '';
+    document.getElementById('ord-region').value = o.region || '';
+    document.getElementById('ord-status').value = o.status;
+
+    draftCart = JSON.parse(JSON.stringify(o.items || []));
+    renderDraftCart();
+    refreshOrderColorOptions();
+    checkOrderStockAndPrice();
+
+    document.getElementById('ord-submit-btn').textContent = 'ပြင်ဆင်မှု သိမ်းမည် & ဘောက်ချာထုတ်မည်';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteOrder(idx) {
+    if (confirm('ဤ ဘောက်ချာမှတ်တမ်းကို ဖျက်မှာ သေချာပါသလား?')) {
+      state.orders.splice(idx, 1);
+      saveState();
+    }
+  }
+
+  function resetOrderForm() {
+    document.getElementById('orderForm').reset();
+    document.getElementById('ord-date').valueAsDate = new Date();
+    document.getElementById('ord-qty').value = 1;
+    document.getElementById('ord-edit-idx').value = '-1';
+    document.getElementById('auto-bundle-tier').checked = true;
+    draftCart = [];
+    renderDraftCart();
+    document.getElementById('ord-submit-btn').textContent = 'Order Confirm & ဘောက်ချာထုတ်မည်';
+    refreshOrderColorOptions();
+    checkOrderStockAndPrice();
+  }
+
+  // --- CUSTOMER CRM ---
+  function buildCustomerDirectory() {
+    const map = new Map();
+    state.orders.forEach(o => {
+      const key = `${(o.phone || '').trim()}||${(o.cust || '').trim()}`;
+      const items = Array.isArray(o.items) ? o.items : [];
+      const orderQty = items.reduce((s, it) => s + (Number(it.qty) || 0), 0);
+      const orderAmt = items.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.price) || 0)), 0);
+
+      if (!map.has(key)) {
+        map.set(key, {
+          cust: o.cust,
+          phone: o.phone || '-',
+          township: o.township || '-',
+          region: o.region || '-',
+          orderCount: 0,
+          totalQty: 0,
+          totalSpent: 0,
+          lastDate: o.date
+        });
+      }
+      const c = map.get(key);
+      c.orderCount += 1;
+      c.totalQty += orderQty;
+      c.totalSpent += orderAmt;
+      if (o.date >= c.lastDate) c.lastDate = o.date;
+    });
+    return Array.from(map.values()).sort((a, b) => b.totalSpent - a.totalSpent);
+  }
+
+  function renderCustomerCRM() {
+    const allCust = buildCustomerDirectory();
+    const regSel = document.getElementById('filter-cust-region');
+    const prevReg = regSel.value;
+    const regions = Array.from(new Set(allCust.map(c => c.region).filter(r => r && r !== '-')));
+    regSel.innerHTML = '<option value="ALL">တိုင်း/ပြည်နယ် အားလုံး</option>' +
+      regions.map(r => `<option value="${r}">${r}</option>`).join('');
+    if (prevReg && regions.includes(prevReg)) regSel.value = prevReg;
+
+    const q = (document.getElementById('filter-cust-search').value || '').trim().toLowerCase();
+    const selReg = regSel.value;
+
+    const filtered = allCust.filter(c => {
+      const matchReg = selReg === 'ALL' || c.region === selReg;
+      const matchQ = !q ||
+        c.cust.toLowerCase().includes(q) ||
+        c.phone.toLowerCase().includes(q) ||
+        c.township.toLowerCase().includes(q);
+      return matchReg && matchQ;
+    });
+
+    const body = document.getElementById('customerCRMBody');
+    body.innerHTML = '';
+    filtered.forEach(c => {
+      let typeBadge = '<span class="badge badge-gold">New Buyer</span>';
+      if (c.orderCount >= 2 || c.totalQty >= 20) typeBadge = '<span class="badge badge-green">VIP / Repeat</span>';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${c.cust}</strong></td>
+        <td>${c.phone}</td>
+        <td>${c.township}</td>
+        <td>${c.region}</td>
+        <td class="num">${fmt(c.orderCount)} ကြိမ်</td>
+        <td class="num">${fmt(c.totalQty)} ထည်</td>
+        <td class="num"><strong>${fmt(c.totalSpent)} Ks</strong></td>
+        <td>${c.lastDate}</td>
+        <td>${typeBadge}</td>
+      `;
+      body.appendChild(tr);
+    });
+
+    document.getElementById('kpi-cust-count').textContent = `မှတ်တမ်းရှိ Customer: ${allCust.length} ဦး`;
+  }
+
+  // --- MARKET ---
+  function renderMarket() {
+    const tbody = document.getElementById('marketTableBody');
+    tbody.innerHTML = '';
+    const tierNames = { '1': '1 ထည်', '3': '3 ထည်', '5': '5 ထည်', '10': '10-29 ထည်', '30': '30-49 ထည်', '50': '50+ ထည်' };
+
+    state.market.forEach((m, idx) => {
+      const catItem = state.catalog.find(c => c.sku.toUpperCase() === String(m.sku).toUpperCase());
+      const myPrice = catItem ? getPriceForTierCode(catItem, m.tier) : null;
+      let diffHtml = '-';
+      let statusBadge = '<span class="badge badge-gold">Catalog တွင် မရှိသေးပါ</span>';
+      if (myPrice !== null) {
+        const diff = myPrice - m.price;
+        diffHtml = `${diff >= 0 ? '+' : ''}${fmt(diff)} Ks`;
+        if (diff < 0) statusBadge = `<span class="badge badge-green">ကိုယ့်ဈေး ${fmt(Math.abs(diff))} သက်သာ</span>`;
+        else if (diff > 0) statusBadge = `<span class="badge badge-amber">ကိုယ့်ဈေး ${fmt(diff)} များ</span>`;
+        else statusBadge = '<span class="badge badge-gold">ဈေးတူ</span>';
+      }
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${m.date}</td>
+        <td><strong>${m.comp}</strong><div style="font-size:0.75rem;color:var(--muted);">${m.note || ''}</div></td>
+        <td>${m.sku}</td>
+        <td>${tierNames[m.tier] || m.tier}</td>
+        <td class="num">${fmt(m.price)} Ks</td>
+        <td class="num"><strong>${myPrice !== null ? fmt(myPrice) + ' Ks' : '-'}</strong></td>
+        <td class="num">${diffHtml}</td>
+        <td>${statusBadge}</td>
+        <td>
+          <button class="btn-sm btn-edit" onclick="editMarket(${idx})">ပြင်</button>
+          <button class="btn-sm btn-danger" onclick="deleteMarket(${idx})">ဖျက်</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function saveMarketItem(e) {
+    e.preventDefault();
+    const idx = parseInt(document.getElementById('mkt-edit-idx').value, 10);
+    const obj = {
+      date: document.getElementById('mkt-date').value,
+      comp: document.getElementById('mkt-comp').value.trim(),
+      sku: document.getElementById('mkt-sku').value.trim().toUpperCase(),
+      tier: document.getElementById('mkt-tier').value,
+      price: Number(document.getElementById('mkt-price').value),
+      note: document.getElementById('mkt-note').value.trim()
+    };
+    if (idx >= 0) state.market[idx] = obj;
+    else state.market.push(obj);
+    resetMarketForm();
+    saveState();
+  }
+
+  function editMarket(idx) {
+    const m = state.market[idx];
+    document.getElementById('mkt-edit-idx').value = idx;
+    document.getElementById('mkt-date').value = m.date;
+    document.getElementById('mkt-comp').value = m.comp;
+    document.getElementById('mkt-sku').value = m.sku;
+    document.getElementById('mkt-tier').value = m.tier;
+    document.getElementById('mkt-price').value = m.price;
+    document.getElementById('mkt-note').value = m.note || '';
+    document.getElementById('mkt-submit-btn').textContent = 'ပြင်ဆင်မှု သိမ်းမည်';
+  }
+
+  function deleteMarket(idx) {
+    state.market.splice(idx, 1);
+    saveState();
+  }
+
+  function resetMarketForm() {
+    document.getElementById('marketForm').reset();
+    document.getElementById('mkt-date').valueAsDate = new Date();
+    document.getElementById('mkt-edit-idx').value = '-1';
+    document.getElementById('mkt-submit-btn').textContent = 'Market Data သိမ်းမည်';
+  }
+
+  // --- CASHBOOK & KPIs ---
+  function updateOpeningBalance() {
+    state.openingBalance = Number(document.getElementById('opening-balance').value) || 0;
+    saveState();
+  }
+
+  function renderCashbookAndKPIs() {
+    document.getElementById('opening-balance').value = state.openingBalance;
+    const tbody = document.getElementById('cashTableBody');
+    tbody.innerHTML = '';
+
+    let running = Number(state.openingBalance) || 0;
+
+    const trOpen = document.createElement('tr');
+    trOpen.innerHTML = `
+      <td>-</td>
+      <td><span class="badge badge-gold">Opening Balance</span></td>
+      <td>OPEN</td>
+      <td>စတင် ငွေသားလက်ကျန် (Carried Forward)</td>
+      <td class="num">${fmt(running)}</td>
+      <td class="num">-</td>
+      <td class="num"><strong>${fmt(running)} Ks</strong></td>
+      <td>-</td>
+    `;
+    tbody.appendChild(trOpen);
+
+    let totalSalesRev = 0;
+    let totalUnits = 0;
+    let totalGrossProfit = 0;
+
+    state.orders.forEach((o, idx) => {
+      const items = Array.isArray(o.items) ? o.items : [];
+      let orderRev = 0;
+      let orderUnits = 0;
+
+      items.forEach(it => {
+        const cat = state.catalog.find(c => c.sku === it.sku);
+        const unitCost = cat ? (cat.cost + cat.pack) : 0;
+        const q = Number(it.qty) || 0;
+        const p = Number(it.price) || 0;
+        orderRev += q * p;
+        orderUnits += q;
+        totalGrossProfit += q * (p - unitCost);
+      });
+
+      totalSalesRev += orderRev;
+      totalUnits += orderUnits;
+
+      if (o.status === 'Paid') {
+        running += orderRev;
+        const vNo = `MT-VCH-${String(idx + 1).padStart(4, '0')}`;
+        const trOrd = document.createElement('tr');
+        trOrd.innerHTML = `
+          <td>${o.date}</td>
+          <td><span class="badge badge-green">Sales (Paid)</span></td>
+          <td>${vNo}</td>
+          <td>${o.cust} (${items.length} မျိုး / ${fmt(orderUnits)} ထည်)</td>
+          <td class="num">${fmt(orderRev)}</td>
+          <td class="num">-</td>
+          <td class="num"><strong>${fmt(running)} Ks</strong></td>
+          <td style="color:var(--muted);font-size:0.75rem;">Auto-linked</td>
+        `;
+        tbody.appendChild(trOrd);
+      }
+    });
+
+    let totalOpEx = 0;
+    state.cashbook.forEach((c, idx) => {
+      const isIncome = c.type === 'Income';
+      const inAmt = isIncome ? c.amount : 0;
+      const outAmt = isIncome ? 0 : c.amount;
+      if (c.type === 'Expense') totalOpEx += c.amount;
+      running = running + inAmt - outAmt;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${c.date}</td>
+        <td><span class="badge ${isIncome?'badge-green':'badge-red'}">${c.type}</span></td>
+        <td>${c.code}</td>
+        <td>${c.desc}</td>
+        <td class="num">${inAmt ? fmt(inAmt) : '-'}</td>
+        <td class="num">${outAmt ? fmt(outAmt) : '-'}</td>
+        <td class="num"><strong>${fmt(running)} Ks</strong></td>
+        <td>
+          <button class="btn-sm btn-edit" onclick="editCash(${idx})">ပြင်</button>
+          <button class="btn-sm btn-danger" onclick="deleteCash(${idx})">ဖျက်</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const colList = buildColorStockList();
+    let totalAvailQty = 0;
+    let totalAvailVal = 0;
+    colList.forEach(row => {
+      totalAvailQty += Math.max(0, row.available);
+      totalAvailVal += Math.max(0, row.available) * row.cost;
+    });
+
+    const netProfit = totalGrossProfit - totalOpEx;
+    const gmPct = totalSalesRev > 0 ? (totalGrossProfit / totalSalesRev * 100).toFixed(1) : '0.0';
+    const nmPct = totalSalesRev > 0 ? (netProfit / totalSalesRev * 100).toFixed(1) : '0.0';
+
+    document.getElementById('kpi-stock-qty').textContent = `${fmt(totalAvailQty)} ထည်`;
+    document.getElementById('kpi-stock-val').textContent = `Stock အရင်းတန်ဖိုး: ${fmt(totalAvailVal)} Ks`;
+    document.getElementById('kpi-rev').textContent = `${fmt(totalSalesRev)} Ks`;
+    document.getElementById('kpi-units').textContent = `ရောင်းပြီးအရေအတွက်: ${fmt(totalUnits)} ထည်`;
+    document.getElementById('kpi-gp').textContent = `${fmt(totalGrossProfit)} Ks`;
+    document.getElementById('kpi-gm').textContent = `Gross Margin: ${gmPct}%`;
+    document.getElementById('kpi-np').textContent = `${fmt(netProfit)} Ks`;
+    document.getElementById('kpi-np').style.color = netProfit >= 0 ? '#6ee7b7' : '#fca5a5';
+    document.getElementById('kpi-nm').textContent = `Net Margin: ${nmPct}%`;
+    document.getElementById('kpi-cash').textContent = `${fmt(running)} Ks`;
+  }
+
+  function saveCashItem(e) {
+    e.preventDefault();
+    const idx = parseInt(document.getElementById('cash-edit-idx').value, 10);
+    const obj = {
+      date: document.getElementById('cash-date').value,
+      type: document.getElementById('cash-type').value,
+      code: document.getElementById('cash-code').value,
+      desc: document.getElementById('cash-desc').value.trim(),
+      amount: Number(document.getElementById('cash-amount').value)
+    };
+    if (idx >= 0) state.cashbook[idx] = obj;
+    else state.cashbook.push(obj);
+    resetCashForm();
+    saveState();
+  }
+
+  function editCash(idx) {
+    const c = state.cashbook[idx];
+    document.getElementById('cash-edit-idx').value = idx;
+    document.getElementById('cash-date').value = c.date;
+    document.getElementById('cash-type').value = c.type;
+    document.getElementById('cash-code').value = c.code;
+    document.getElementById('cash-desc').value = c.desc;
+    document.getElementById('cash-amount').value = c.amount;
+    document.getElementById('cash-submit-btn').textContent = 'ပြင်ဆင်မှု သိမ်းမည်';
+  }
+
+  function deleteCash(idx) {
+    state.cashbook.splice(idx, 1);
+    saveState();
+  }
+
+  function resetCashForm() {
+    document.getElementById('cashForm').reset();
+    document.getElementById('cash-date').valueAsDate = new Date();
+    document.getElementById('cash-edit-idx').value = '-1';
+    document.getElementById('cash-submit-btn').textContent = 'ငွေစာရင်းသွင်းမည်';
+  }
+
+  // --- BACKUP & RESTORE ---
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mt_fashion_shop_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (parsed && parsed.catalog) {
+          if (!parsed.purchases) parsed.purchases = [];
+          parsed.orders = normalizeOrders(parsed.orders || []);
+          state = parsed;
+          saveState();
+          alert('Backup ဒေတာများကို အောင်မြင်စွာ ပြန်တင်ပြီးပါပြီ။');
+        }
+      } catch (err) {
+        alert('ဖိုင်ပုံစံ မှားယွင်းနေပါသည်။');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function resetDefaultData() {
+    if (confirm('မူလ နမူနာစာရင်းများအတိုင်း ပြန်လည်သတ်မှတ်မှာ သေချာပါသလား?')) {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+    }
+  }
+
+  function renderAll() {
+    renderCatalog();
+    renderColorStockBalance();
+    renderDraftCart();
+    renderOrders();
+    renderCustomerCRM();
+    renderMarket();
+    renderCashbookAndKPIs();
+  }
+
+  document.getElementById('pur-date').valueAsDate = new Date();
+  document.getElementById('mkt-date').valueAsDate = new Date();
+  document.getElementById('ord-date').valueAsDate = new Date();
+  document.getElementById('cash-date').valueAsDate = new Date();
+  renderAll();
+  autoFillPurchaseCost();
+  checkOrderStockAndPrice();
+</script>
+</body>
+</html>
